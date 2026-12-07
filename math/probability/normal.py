@@ -18,44 +18,8 @@ def _erf(x):
     Returns:
         Error function value for x.
     """
-    if x == 0:
-        return 0.0
-    sign = 1.0 if x > 0 else -1.0
-    ax = abs(x)
-    if ax <= 2.0:
-        term = ax
-        total = ax
-        n = 1
-        while n <= 200:
-            term *= -(ax * ax) * (2 * n - 1) / (n * (2 * n + 1))
-            total += term
-            if abs(term) < 1e-18:
-                break
-            n += 1
-        return sign * total * _TWO_OVER_SQRT_PI
-    tiny = 1e-300
-    b = ax * ax + 0.5
-    c = 1 / tiny
-    d = 1 / b
-    h = d
-    n = 1
-    while n <= 500:
-        an = -n * (n - 0.5)
-        b += 2
-        d = an * d + b
-        if abs(d) < tiny:
-            d = tiny
-        c = b + an / c
-        if abs(c) < tiny:
-            c = tiny
-        d = 1 / d
-        delta = d * c
-        h *= delta
-        if abs(delta - 1) < 1e-15:
-            break
-        n += 1
-    erfc = _E ** (-(ax * ax)) * ax / _SQRT_PI * h
-    return sign * (1.0 - erfc)
+    return _TWO_OVER_SQRT_PI * (x - x ** 3 / 3 + x ** 5 / 10
+                                - x ** 7 / 42 + x ** 9 / 216)
 
 
 class Normal:
