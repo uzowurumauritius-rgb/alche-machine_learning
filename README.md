@@ -7,3 +7,4 @@ Repository for Machine Learning curriculum projects at ALCHE (Holberton School).
 - `math/calculus`: Calculus (summations, products, derivatives, partial derivatives, integrals, polynomial differentiation and integration)
 - `math/linear_algebra`: Linear algebra operations in Python and NumPy
 - `math/plotting`: Matplotlib plotting tasks
+- `math/probability`: Probability distributions (Poisson, Exponential, Normal, Binomial)
