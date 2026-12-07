@@ -1,9 +1,22 @@
 #!/usr/bin/env python3
 """Module for the Poisson distribution."""
 
-import math
+_E = 2.718281828459045
 
-import numpy as np
+
+def _factorial(n):
+    """Calculate the factorial of a non-negative integer.
+
+    Args:
+        n: Non-negative integer.
+
+    Returns:
+        Factorial of n.
+    """
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
 
 
 class Poisson:
@@ -25,7 +38,7 @@ class Poisson:
                 raise TypeError("data must be a list")
             if len(data) < 2:
                 raise ValueError("data must contain multiple values")
-            self.lambtha = float(np.mean(data))
+            self.lambtha = float(sum(data) / len(data))
 
     def pmf(self, k):
         """Calculate the PMF value for a given number of successes.
@@ -39,8 +52,8 @@ class Poisson:
         k = int(k)
         if k < 0:
             return 0
-        return (math.exp(-self.lambtha) * self.lambtha ** k
-                / math.factorial(k))
+        return (_E ** (-self.lambtha) * self.lambtha ** k
+                / _factorial(k))
 
     def cdf(self, k):
         """Calculate the CDF value for a given number of successes.

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Module for the Exponential distribution."""
 
-import math
-
-import numpy as np
+_E = 2.718281828459045
 
 
 class Exponential:
@@ -25,7 +23,7 @@ class Exponential:
                 raise TypeError("data must be a list")
             if len(data) < 2:
                 raise ValueError("data must contain multiple values")
-            self.lambtha = float(1 / np.mean(data))
+            self.lambtha = float(len(data) / sum(data))
 
     def pdf(self, x):
         """Calculate the PDF value for a given time period.
@@ -38,7 +36,7 @@ class Exponential:
         """
         if x < 0:
             return 0
-        return self.lambtha * math.exp(-self.lambtha * x)
+        return self.lambtha * (_E ** (-self.lambtha * x))
 
     def cdf(self, x):
         """Calculate the CDF value for a given time period.
@@ -51,4 +49,4 @@ class Exponential:
         """
         if x < 0:
             return 0
-        return 1 - math.exp(-self.lambtha * x)
+        return 1 - _E ** (-self.lambtha * x)

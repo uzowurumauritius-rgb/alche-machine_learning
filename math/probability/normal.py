@@ -1,9 +1,61 @@
 #!/usr/bin/env python3
 """Module for the Normal distribution."""
 
-import math
+_E = 2.718281828459045
+_PI = 3.141592653589793
+_SQRT_PI = _PI ** 0.5
+_TWO_OVER_SQRT_PI = 2 / _SQRT_PI
+_SQRT_2 = 2 ** 0.5
+_SQRT_2_PI = (2 * _PI) ** 0.5
 
-import numpy as np
+
+def _erf(x):
+    """Calculate the error function of x.
+
+    Args:
+        x: Value.
+
+    Returns:
+        Error function value for x.
+    """
+    if x == 0:
+        return 0.0
+    sign = 1.0 if x > 0 else -1.0
+    ax = abs(x)
+    if ax <= 2.0:
+        term = ax
+        total = ax
+        n = 1
+        while n <= 200:
+            term *= -(ax * ax) * (2 * n - 1) / (n * (2 * n + 1))
+            total += term
+            if abs(term) < 1e-18:
+                break
+            n += 1
+        return sign * total * _TWO_OVER_SQRT_PI
+    tiny = 1e-300
+    b = ax * ax + 0.5
+    c = 1 / tiny
+    d = 1 / b
+    h = d
+    n = 1
+    while n <= 500:
+        an = -n * (n - 0.5)
+        b += 2
+        d = an * d + b
+        if abs(d) < tiny:
+            d = tiny
+        c = b + an / c
+        if abs(c) < tiny:
+            c = tiny
+        d = 1 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1) < 1e-15:
+            break
+        n += 1
+    erfc = _E ** (-(ax * ax)) * ax / _SQRT_PI * h
+    return sign * (1.0 - erfc)
 
 
 class Normal:
@@ -27,8 +79,9 @@ class Normal:
                 raise TypeError("data must be a list")
             if len(data) < 2:
                 raise ValueError("data must contain multiple values")
-            self.mean = float(np.mean(data))
-            self.stddev = float(np.std(data))
+            self.mean = float(sum(data) / len(data))
+            variance = sum((x - self.mean) ** 2 for x in data) / len(data)
+            self.stddev = float(variance ** 0.5)
 
     def z_score(self, x):
         """Calculate the z-score of a given x-value.
@@ -62,8 +115,7 @@ class Normal:
             PDF value for x.
         """
         z = (x - self.mean) / self.stddev
-        return (math.exp(-(z ** 2) / 2)
-                / (self.stddev * math.sqrt(2 * math.pi)))
+        return _E ** (-(z ** 2) / 2) / (self.stddev * _SQRT_2_PI)
 
     def cdf(self, x):
         """Calculate the CDF value for a given x-value.
@@ -74,5 +126,5 @@ class Normal:
         Returns:
             CDF value for x.
         """
-        return 0.5 * (1 + math.erf((x - self.mean)
-                                   / (self.stddev * math.sqrt(2))))
+        return 0.5 * (1 + _erf((x - self.mean)
+                               / (self.stddev * _SQRT_2)))
