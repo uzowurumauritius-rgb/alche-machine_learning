@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Module for the Normal distribution."""
 
-_E = 2.718281828459045
+_E = 2.7182818285
 _PI = 3.141592653589793
 _SQRT_PI = _PI ** 0.5
 _TWO_OVER_SQRT_PI = 2 / _SQRT_PI

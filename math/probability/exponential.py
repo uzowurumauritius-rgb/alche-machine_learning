@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Module for the Exponential distribution."""
 
-_E = 2.718281828459045
+_E = 2.7182818285
 
 
 class Exponential:
