@@ -43,15 +43,21 @@ class MultiNormal:
         Returns:
             float: The value of the PDF at x.
         """
-        if not isinstance(x, np.ndarray):
+        if type(x) is not np.ndarray:
             raise TypeError("x must be a numpy.ndarray")
-        d = self.mean.shape[0]
-        if x.shape != (d, 1):
+        d = self.cov.shape[0]
+        if len(x.shape) != 2 or x.shape != (d, 1):
             raise ValueError("x must have the shape ({}, 1)".format(d))
 
-        det = np.linalg.det(self.cov)
-        inv = np.linalg.inv(self.cov)
         diff = x - self.mean
-        exponent = -0.5 * np.matmul(np.matmul(diff.T, inv), diff)
-        denom = np.sqrt(((2 * np.pi) ** d) * det)
-        return float(np.exp(exponent)[0, 0] / denom)
+        exponent = -0.5 * np.matmul(
+            diff.T, np.linalg.solve(self.cov, diff)
+        )[0, 0]
+        if d < 300:
+            det = np.linalg.det(self.cov)
+            factor = ((2 * np.pi) ** d) * det
+            if np.isfinite(factor) and factor > 0:
+                return float((1.0 / np.sqrt(factor)) * np.exp(exponent))
+        _, logdet = np.linalg.slogdet(self.cov)
+        log_pdf = -0.5 * (d * np.log(2 * np.pi) + logdet) + exponent
+        return float(np.exp(log_pdf))
